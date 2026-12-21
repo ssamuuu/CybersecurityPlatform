@@ -11,6 +11,7 @@ userIP = {}
 failedBeforeSuccess = {}
 successfulAfterFailures = {}
 failedByMinute = {}
+usersByMinute={}
 
 lines = data.split("\n")
 
@@ -27,7 +28,7 @@ for line in lines:
         minute = time[:5]
         user = parts[3]
         IP = parts[4]
-        key = (IP, minute)
+        key = (IP, minute, date)
 
         if IP in failedIP:
             failedIP[IP]+=1
@@ -51,6 +52,9 @@ for line in lines:
             failedByMinute[key] = 0
         failedByMinute[key] += 1
 
+        if key not in usersByMinute:
+            usersByMinute[key]= set()
+        usersByMinute[key].add(user)
         
     if "SUCCESS" in line:
         successfulLogins += 1
@@ -74,7 +78,8 @@ for ip, attempts in failedIP.items():
 
 
 for user, attempts in failedByUser.items():
-    print("Suspicious user:", user, "-", attempts, "failed attempts")
+    if attempts >= 3: 
+        print("Suspicious user:", user, "-", attempts, "failed attempts")
 
 for ip, users in userIP.items():
     print("IP address user analysis:", ip, "-", len(users), "different users", "named", users )
@@ -83,6 +88,12 @@ for ip, count in successfulAfterFailures.items():
     print("POSSIBLE ACCOUNT COMPROMISE:", ip, "-", count, "failed attempts followed by successful login")
 
 for key, count in failedByMinute.items():
-    ip, minute = key
+    ip, minute, date = key
     if count >= 3:
-        print("BRUTE FORCE DETECTED:",ip, count, "failed attempts at", minute)
+        print("BRUTE FORCE DETECTED:",ip, count, "failed attempts at", minute, "at date", "-", date)
+
+for key, users in usersByMinute.items():
+    ip, minute, date = key
+
+    if len(users)>= 4:
+        print("PASSWORD SPRAYING DETECTED:", ip, "-", len(users), "different usernames targeted during",minute)
