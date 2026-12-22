@@ -1,3 +1,5 @@
+import ipaddress
+
 def read_logs():
     with open("log_data") as file:
         data = file.read()
@@ -16,6 +18,7 @@ def analyze_logs(data):
     successfulAfterFailures = {}
     failedByMinute = {}
     usersByMinute = {}
+    bruteForceIPs = set()
 
     lines = data.split("\n")
 
@@ -23,10 +26,18 @@ def analyze_logs(data):
         if not line.strip():
             continue
 
-        if "FAILED" in line:
-            failedLogins += 1
+        parts = line.split()
+        if len(parts)!=5: continue
+        if parts[2] not in ("FAILED", "SUCCESS"): continue
 
-            parts = line.split()
+        try:
+            ipaddress.ip_address(parts[4])
+        except ValueError:
+            continue
+
+        if parts[2] == "FAILED":
+          
+            failedLogins += 1
             date = parts[0]
             time = parts[1]
             minute = time[:5]
@@ -39,6 +50,9 @@ def analyze_logs(data):
                 failedIP[IP]+=1
             else:
                 failedIP[IP]=1
+
+            if failedIP[IP] >= 5:
+                bruteForceIPs.add(IP)
 
             if user in failedByUser:
                 failedByUser[user]+=1
@@ -61,10 +75,9 @@ def analyze_logs(data):
                 usersByMinute[key]= set()
             usersByMinute[key].add(user)
             
-        if "SUCCESS" in line:
-            successfulLogins += 1
+        elif parts[2] == "SUCCESS":
 
-            parts = line.split()
+            successfulLogins += 1
             user = parts[3]
             IP = parts[4]
             key2 = (IP,user)
@@ -74,7 +87,7 @@ def analyze_logs(data):
                     successfulAfterFailures[key2] = failedBeforeSuccess[key2]
 
                 failedBeforeSuccess[key2] = 0
-            
+          
         totalLogins += 1
 
     return { 
@@ -87,4 +100,5 @@ def analyze_logs(data):
             "failedBeforeSuccess": failedBeforeSuccess,
             "successfulAfterFailures": successfulAfterFailures,
             "failedByMinute": failedByMinute,
-            "usersByMinute": usersByMinute}
+            "usersByMinute": usersByMinute,
+            "bruteForceIPs": bruteForceIPs}
