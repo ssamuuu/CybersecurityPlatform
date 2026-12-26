@@ -1,8 +1,14 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from contextlib import asynccontextmanager
 
-from SecureWatch.database import create_table, save_analysis, get_analyses
+from SecureWatch.database import (
+    create_table,
+    save_analysis,
+    get_analyses,
+    get_threats
+)
 from SecureWatch.log_analyzer import analyze_logs
 
 @asynccontextmanager
@@ -15,6 +21,14 @@ app = FastAPI(
     description="Cybersecurity Analysis Platform",
     version="1.0.0",
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 class LogRequest(BaseModel):
@@ -47,7 +61,9 @@ def analyze(request: LogRequest):
     save_analysis(
         results["failedLogins"],
         results["successfulLogins"],
-        results["totalLogins"]
+        results["totalLogins"],
+        results["failedIP"],
+        results["bruteForceIPs"]
     )
 
     return {
@@ -56,4 +72,25 @@ def analyze(request: LogRequest):
         "totalLogins": results["totalLogins"],
         "failedIP": results["failedIP"],
         "bruteForceIPs": list(results["bruteForceIPs"])
+    }
+
+@app.get("/dashboard")
+def get_dashboard():
+
+    analyses = get_analyses()
+
+    return {
+        "total_analyses": len(analyses),
+        "failed_logins": sum(a["failed_logins"] for a in analyses),
+        "successful_logins": sum(a["successful_logins"] for a in analyses),
+        "total_logins": sum(a["total_logins"] for a in analyses)
+    }
+
+@app.get("/threats")
+def get_threat_history():
+    threats = get_threats()
+
+    return {
+        "total_threat_records": len(threats),
+        "threats": threats
     }
