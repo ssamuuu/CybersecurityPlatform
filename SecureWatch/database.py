@@ -1,11 +1,20 @@
 import sqlite3
 from datetime import datetime, timezone
+import os
+from pathlib import Path
 
-DATABASE = "securewatch.db"
+DATABASE = os.getenv(
+    "DATABASE_PATH",
+    str(Path(__file__).resolve().parent.parent / "securewatch.db")
+)
 
 def get_connection():
+    database_path = Path(DATABASE)
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+
     connection = sqlite3.connect(DATABASE)
     connection.execute("PRAGMA foreign_keys = ON")
+
     return connection
 
 def create_table():

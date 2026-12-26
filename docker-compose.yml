@@ -1,0 +1,15 @@
+
+services:
+  backend:
+    build: .
+    container_name: securewatch-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_PATH=/data/securewatch.db
+    volumes:
+      - securewatch-data:/data
+    restart: unless-stopped
+
+volumes:
+  securewatch-data:

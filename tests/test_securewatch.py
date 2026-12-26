@@ -1,4 +1,4 @@
-from log_analyzer import analyze_logs
+from SecureWatch.log_analyzer import analyze_logs
 import ipaddress
 
 log_data = """2026-12-22 09:00:00 FAILED user1 192.168.1.10
