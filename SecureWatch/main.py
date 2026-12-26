@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from contextlib import asynccontextmanager
 
-from SecureWatch.database import create_table, save_analysis
+from SecureWatch.database import create_table, save_analysis, get_analyses
 from SecureWatch.log_analyzer import analyze_logs
 
 @asynccontextmanager
@@ -28,6 +28,16 @@ def home():
         "status": "online"
     }
 
+
+@app.get("/analyses")
+def get_analysis_history():
+
+    analyses = get_analyses()
+
+    return {
+        "total_analyses": len(analyses),
+        "analyses": analyses
+    }
 
 @app.post("/analyze")
 def analyze(request: LogRequest):
