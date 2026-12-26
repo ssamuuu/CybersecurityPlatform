@@ -1,14 +1,21 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+from contextlib import asynccontextmanager
 
+from SecureWatch.database import create_table, save_analysis
 from SecureWatch.log_analyzer import analyze_logs
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_table()
+    yield
 
 app = FastAPI(
     title="SecureWatch API",
     description="Cybersecurity Analysis Platform",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
-
 
 class LogRequest(BaseModel):
     log_data: str
@@ -26,6 +33,12 @@ def home():
 def analyze(request: LogRequest):
 
     results = analyze_logs(request.log_data)
+
+    save_analysis(
+        results["failedLogins"],
+        results["successfulLogins"],
+        results["totalLogins"]
+    )
 
     return {
         "failedLogins": results["failedLogins"],

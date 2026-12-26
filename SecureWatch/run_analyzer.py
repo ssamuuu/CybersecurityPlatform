@@ -1,4 +1,3 @@
-
 def read_logs():
     with open("demo.txt") as file:
         data = file.read()

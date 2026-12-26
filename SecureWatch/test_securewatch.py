@@ -73,11 +73,42 @@ def test_invalid_ip_address(): #9
 
 
 def test_brute_force_detection(): #10
+    log_data = """  2026-12-22 09:00:00 FAILED user1 192.168.1.10
+                    2026-12-22 09:01:00 FAILED user1 192.168.1.10
+                    2026-12-22 09:02:00 FAILED user1 192.168.1.10
+                    2026-12-22 09:03:00 FAILED user1 192.168.1.10
+                    2026-12-22 09:04:00 FAILED user1 192.168.1.10
+                    2026-12-22 09:06:00 FAILED user1 192.168.1.11
+                    2026-12-22 10:01:00 FAILED user2 192.168.1.12
+                    2026-12-22 12:02:00 FAILED user2 192.168.1.17
+                    2026-12-22 13:03:00 FAILED user4 192.168.1.18
+                    2026-12-22 14:04:00 FAILED user3 192.168.1.19
+                    """
+
+    result = analyze_logs(log_data)
+
+    assert "192.168.1.10" in result["bruteForceIPs"]
+
+
+def test_brute_force_only_four_attempts(): #11
+
     log_data = """2026-12-22 09:00:00 FAILED user1 192.168.1.10
-        2026-12-22 09:01:00 FAILED user1 192.168.1.10
-        2026-12-22 09:02:00 FAILED user1 192.168.1.10
-        2026-12-22 09:03:00 FAILED user1 192.168.1.10
-        2026-12-22 09:04:00 FAILED user1 192.168.1.10"""
+2026-12-22 09:01:00 FAILED user1 192.168.1.10
+2026-12-22 09:02:00 FAILED user1 192.168.1.10
+2026-12-22 09:03:00 FAILED user1 192.168.1.10"""
+
+    result = analyze_logs(log_data)
+
+    assert "192.168.1.10" not in result["bruteForceIPs"]
+
+
+def test_brute_force_unsorted_logs(): #12
+
+    log_data = """2026-12-22 09:04:00 FAILED user1 192.168.1.10
+2026-12-22 09:01:00 FAILED user1 192.168.1.10
+2026-12-22 09:03:00 FAILED user1 192.168.1.10
+2026-12-22 09:00:00 FAILED user1 192.168.1.10
+2026-12-22 09:02:00 FAILED user1 192.168.1.10"""
 
     result = analyze_logs(log_data)
 

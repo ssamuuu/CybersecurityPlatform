@@ -1,4 +1,5 @@
 import ipaddress
+from datetime import datetime, timedelta
 
 def read_logs():
     with open("log_data") as file:
@@ -19,6 +20,7 @@ def analyze_logs(data):
     failedByMinute = {}
     usersByMinute = {}
     bruteForceIPs = set()
+    failedTimesByIP = {}
 
     lines = data.split("\n")
 
@@ -46,13 +48,12 @@ def analyze_logs(data):
             key = (IP, minute, date)
             key2 = (IP,user)
 
+            dateAndTime = datetime.strptime(date + " " + time, "%Y-%m-%d %H:%M:%S")
+
             if IP in failedIP:
                 failedIP[IP]+=1
             else:
                 failedIP[IP]=1
-
-            if failedIP[IP] >= 5:
-                bruteForceIPs.add(IP)
 
             if user in failedByUser:
                 failedByUser[user]+=1
@@ -70,6 +71,26 @@ def analyze_logs(data):
             if key not in failedByMinute:
                 failedByMinute[key] = 0
             failedByMinute[key] += 1
+
+            if IP not in failedTimesByIP:
+                failedTimesByIP[IP]= []
+            failedTimesByIP[IP].append(dateAndTime)
+
+            for IP, times in failedTimesByIP.items():
+
+                for i in range(len(times)):
+                    count = 0
+                    for j in range(i, len(times)):
+                        difference = times[j] - times[i]
+
+                        if difference <= timedelta(minutes=5):
+                            count +=1
+                        else:
+                            break
+
+                    if count >=5:
+                        bruteForceIPs.add(IP)
+                        break
 
             if key not in usersByMinute:
                 usersByMinute[key]= set()
