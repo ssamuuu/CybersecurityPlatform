@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import API_BASE_URL from '../api'
 
 function AnalysisHistory() {
   const [analyses, setAnalyses] = useState([])
@@ -6,7 +7,7 @@ function AnalysisHistory() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/analyses')
+    fetch(`${API_BASE_URL}/analyses`)
       .then((response) => {
         if (!response.ok) {
           throw new Error('Failed to fetch analysis history')

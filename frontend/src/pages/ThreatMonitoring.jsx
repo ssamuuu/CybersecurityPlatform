@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import API_BASE_URL from '../api'
 
 function ThreatMonitoring() {
   const [threats, setThreats] = useState([])
@@ -6,7 +7,7 @@ function ThreatMonitoring() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/threats')
+    fetch(`${API_BASE_URL}/threats`)
       .then((response) => {
         if (!response.ok) {
           throw new Error('Failed to fetch threat data')

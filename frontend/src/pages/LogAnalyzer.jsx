@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import API_BASE_URL from '../api'
 
 function LogAnalyzer() {
   const [logData, setLogData] = useState('')
@@ -19,7 +20,7 @@ function LogAnalyzer() {
     setResults(null)
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/analyze', {
+      const response = await fetch(`${API_BASE_URL}/analyze`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

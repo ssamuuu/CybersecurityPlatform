@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import AnalysisHistory from './pages/AnalysisHistory'
 import LogAnalyzer from './pages/LogAnalyzer'
 import ThreatMonitoring from './pages/ThreatMonitoring'
+import API_BASE_URL from './api'
 
 function Dashboard() {
   const [stats, setStats] = useState({
@@ -18,7 +19,7 @@ function Dashboard() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/dashboard')
+    fetch(`${API_BASE_URL}/dashboard`)
       .then((response) => {
         if (!response.ok) {
           throw new Error('Failed to fetch dashboard data')
